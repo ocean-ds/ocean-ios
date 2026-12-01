@@ -74,7 +74,7 @@ extension Ocean {
             collection.register(OnboardingCell.self, forCellWithReuseIdentifier: OnboardingCell.identifier)
             collection.dataSource = self
             collection.delegate = self
-            collection.backgroundColor = .white
+            collection.backgroundColor = Ocean.color.colorInterfaceLightPure
             
             return collection
         }()
@@ -123,7 +123,7 @@ extension Ocean {
         }
         
         private func setupUI() {
-            backgroundColor = .white
+            backgroundColor = Ocean.color.colorInterfaceLightPure
             addSubviews(collection)
             addSubviews(bottomStack)
             setupConstraints()

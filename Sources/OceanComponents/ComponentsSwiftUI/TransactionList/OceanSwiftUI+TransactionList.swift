@@ -166,7 +166,7 @@ let transactionListTextLineLimit = 2
 /// a shorter natural line height for Nunito Sans.
 func figmaLineSpacing(_ font: UIFont?) -> CGFloat {
     guard let font = font else { return 0 }
-    return max(0, font.pointSize * 1.5 - font.lineHeight)
+    return max(0, font.pointSize * Ocean.font.lineHeightComfy - font.lineHeight)
 }
 
 extension View {
@@ -511,7 +511,7 @@ struct TransactionListSelectionControl: View {
             .fill(Color(Ocean.color.colorInterfaceLightPure))
             .frame(width: size, height: size)
             .overlay(Circle()
-                .stroke(Color(strokeColor), lineWidth: isChecked ? 6 : 1)
+                .stroke(Color(strokeColor), lineWidth: isChecked ? 6 : Ocean.size.borderWidthHairline)
                 .frame(width: ringSize, height: ringSize))
     }
 }

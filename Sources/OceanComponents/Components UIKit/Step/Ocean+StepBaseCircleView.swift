@@ -19,10 +19,10 @@ extension Ocean {
         var circleBorderColor: UIColor = Ocean.color.colorComplementaryPure
         var circleFilledColor: UIColor = .clear
         var circleRadius: CGFloat = 40
-        var circleBorderWidth: CGFloat = 2
+        var circleBorderWidth: CGFloat = Ocean.size.borderWidthThin
         
         var lineBorderColor: UIColor?
-        var lineBorderHeight: CGFloat = 2
+        var lineBorderHeight: CGFloat = Ocean.size.borderWidthThin
         var shouldShowLeftLine: Bool = false
         var shouldShowRightLine: Bool = false
 

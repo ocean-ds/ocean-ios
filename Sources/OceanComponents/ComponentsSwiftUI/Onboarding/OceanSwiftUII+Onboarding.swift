@@ -39,7 +39,7 @@ extension OceanSwiftUI {
                         title: String = "",
                         subtitle: String = "",
                         caption: String = "",
-                        backgroundColor: UIColor = .white,
+                        backgroundColor: UIColor = Ocean.color.colorInterfaceLightPure,
                         linkText: String = "",
                         linkAction: (() -> Void)? = nil) {
                 self.image = image
