@@ -371,7 +371,7 @@ extension OceanSwiftUI {
             }
             .oceanSkeleton(isActive: parameters.showSkeleton, shape: .rectangle)
             .border(cornerRadius: Ocean.size.borderRadiusSm,
-                    width: !parameters.showSkeleton ? 1 : 0,
+                    width: !parameters.showSkeleton ? Ocean.size.borderWidthHairline : 0,
                     color: Ocean.color.colorInterfaceLightDown)
             .padding(parameters.padding)
             .clipped()

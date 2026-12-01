@@ -147,8 +147,8 @@ extension OceanSwiftUI {
 
         private var cornerBody: some View {
             let resolvedFont: UIFont = parameters.font
-                ?? UIFont.baseExtraBold(size: 10)
-                ?? .systemFont(ofSize: 10, weight: .heavy)
+                ?? UIFont.baseExtraBold(size: Ocean.font.fontSizeXxxxs)
+                ?? .systemFont(ofSize: Ocean.font.fontSizeXxxxs, weight: .heavy)
 
             return Text(parameters.label)
                 .font(Font(resolvedFont))
@@ -190,9 +190,9 @@ extension OceanSwiftUI {
 
             switch parameters.size {
             case .small where isHighlight:
-                return .baseExtraBold(size: 10) ?? .systemFont(ofSize: 10, weight: .heavy)
+                return .baseExtraBold(size: Ocean.font.fontSizeXxxxs) ?? .systemFont(ofSize: Ocean.font.fontSizeXxxxs, weight: .heavy)
             case .small:
-                return .baseBold(size: 10) ?? .systemFont(ofSize: 10, weight: .bold)
+                return .baseBold(size: Ocean.font.fontSizeXxxxs) ?? .systemFont(ofSize: Ocean.font.fontSizeXxxxs, weight: .bold)
             case .medium where isHighlight:
                 return .baseExtraBold(size: Ocean.font.fontSizeXxxs)
                     ?? .systemFont(ofSize: Ocean.font.fontSizeXxxs, weight: .heavy)

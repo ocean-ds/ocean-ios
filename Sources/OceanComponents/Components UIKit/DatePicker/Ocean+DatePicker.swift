@@ -162,7 +162,7 @@ extension Ocean {
             calendar.delegate = self
             calendar.appearance.caseOptions = [.headerUsesCapitalized, .weekdayUsesSingleUpperCase]
             calendar.placeholderType = .none
-            calendar.calendarWeekdayView.backgroundColor = .white
+            calendar.calendarWeekdayView.backgroundColor = Ocean.color.colorInterfaceLightPure
             calendar.daysContainer.backgroundColor = Ocean.color.colorInterfaceLightPure
             calendar.appearance.eventSelectionColor = Ocean.color.colorInterfaceLightPure
             calendar.appearance.selectionColor = Ocean.color.colorComplementaryPure
@@ -174,7 +174,7 @@ extension Ocean {
             calendar.appearance.titleDefaultColor = Ocean.color.colorInterfaceDarkPure
             calendar.appearance.titlePlaceholderColor = .clear
             calendar.rowHeight = 60
-            calendar.calendarHeaderView.backgroundColor = .white
+            calendar.calendarHeaderView.backgroundColor = Ocean.color.colorInterfaceLightPure
             calendar.appearance.headerMinimumDissolvedAlpha = 0
             calendar.appearance.headerTitleOffset = CGPoint(x: 0, y: -Ocean.size.spacingStackXxs)
             calendar.appearance.headerTitleFont = UIFont(name: Ocean.font.fontFamilyHighlightWeightBold,

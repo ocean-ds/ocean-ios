@@ -157,14 +157,14 @@ extension OceanSwiftUI {
                                 Image(uiImage: icon)
                                     .resizable()
                                     .renderingMode(.template)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Color(Ocean.color.colorInterfaceLightPure))
                                     .aspectRatio(contentMode: .fit)
                                     .frame(width: 13, height: 13)
                             } else {
                                 Image(systemName: "checkmark")
                                     .resizable()
                                     .renderingMode(.template)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Color(Ocean.color.colorInterfaceLightPure))
                                     .aspectRatio(contentMode: .fit)
                                     .frame(width: 13, height: 13)
                             }

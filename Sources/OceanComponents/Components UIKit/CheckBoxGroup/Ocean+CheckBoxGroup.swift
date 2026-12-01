@@ -56,7 +56,7 @@ extension Ocean {
         }
         
         private func setupLayout() {
-            backgroundColor = .white
+            backgroundColor = Ocean.color.colorInterfaceLightPure
             layer.borderColor = Ocean.color.colorInterfaceLightDown.cgColor
             ocean.radius.applyMd()
             ocean.borderWidth.applyHairline()
