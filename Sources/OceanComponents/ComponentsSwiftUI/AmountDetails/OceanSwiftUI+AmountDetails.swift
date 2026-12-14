@@ -71,13 +71,14 @@ extension OceanSwiftUI {
         }
 
         /// Copy used by composed components: same content, with the type they control replaced.
-        func resolved(type: AmountType? = nil) -> AmountDetailsParameters {
+        /// `valueOnly` drops the tag and the additional data (rows with a full width caption).
+        func resolved(type: AmountType? = nil, valueOnly: Bool = false) -> AmountDetailsParameters {
             AmountDetailsParameters(amount: amount,
                                     strikethroughAmount: strikethroughAmount,
                                     type: type ?? self.type,
                                     size: size,
-                                    tag: tag,
-                                    additionalData: additionalData)
+                                    tag: valueOnly ? nil : tag,
+                                    additionalData: valueOnly ? "" : additionalData)
         }
 
         var displayAmount: String {

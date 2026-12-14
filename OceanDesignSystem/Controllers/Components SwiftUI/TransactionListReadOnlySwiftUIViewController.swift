@@ -18,6 +18,8 @@ final class TransactionListReadOnlySwiftUIViewController: TransactionListDemoVie
 
 struct TransactionListReadOnlyDemo: View {
     var body: some View {
+        TransactionListReadOnlyCaptionLayoutDemo()
+
         TransactionListDemoSection(title: "Long text · md · sm · filho") {
             row(icon: Ocean.icon.libraryOutline, content: TransactionListDemo.longContent(),
                 amount: TransactionListDemo.longAmount())
@@ -115,5 +117,57 @@ struct TransactionListReadOnlyDemo: View {
                                                                iconColor: iconColor,
                                                                contentList: content,
                                                                amountDetails: amount))
+    }
+}
+
+/// `captionLayout` (Figma `Caption` = Inline · Full width): the caption on its own line, whole and
+/// selectable (touch and hold to copy). With `.fullWidth` the amount shows only the value.
+struct TransactionListReadOnlyCaptionLayoutDemo: View {
+    var body: some View {
+        TransactionListDemoSection(title: "captionLayout: .inline (padrão)") {
+            row(.inline, content: TransactionListDemo.codeContent())
+        }
+
+        TransactionListDemoSection(title: "captionLayout: .fullWidth · sem ícone") {
+            row(icon: nil)
+        }
+
+        TransactionListDemoSection(title: "captionLayout: .fullWidth · com ícone") {
+            row()
+        }
+
+        TransactionListDemoSection(title: "captionLayout: .fullWidth · density: .compact") {
+            row(density: .compact)
+        }
+
+        TransactionListDemoSection(title: "captionLayout: .fullWidth · state: .disabled") {
+            row(state: .disabled)
+        }
+
+        TransactionListDemoSection(title: "captionLayout: .fullWidth · amountDetails.type: .positive") {
+            row(amount: .init(amount: "R$ 1.314,28", type: .positive))
+        }
+
+        TransactionListDemoSection(title: "captionLayout: .fullWidth · tag e additionalData não aparecem") {
+            row(amount: TransactionListDemo.amount())
+        }
+
+        TransactionListDemoSection(title: "captionLayout: .fullWidth · state: .loading") {
+            row(state: .loading)
+        }
+    }
+
+    private func row(_ captionLayout: OceanSwiftUI.TransactionListCaptionLayout = .fullWidth,
+                     state: OceanSwiftUI.TransactionListState = .default,
+                     icon: UIImage? = Ocean.icon.placeholderOutline,
+                     density: OceanSwiftUI.TransactionListDensity = .default,
+                     content: OceanSwiftUI.ContentListParameters = TransactionListDemo.codeContent(),
+                     amount: OceanSwiftUI.AmountDetailsParameters = .init(amount: "R$ 1.314,28")) -> some View {
+        OceanSwiftUI.TransactionListReadOnly(parameters: .init(state: state,
+                                                               icon: icon,
+                                                               contentList: content,
+                                                               amountDetails: amount,
+                                                               density: density,
+                                                               captionLayout: captionLayout))
     }
 }

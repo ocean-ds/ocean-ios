@@ -12,7 +12,8 @@ extension OceanSwiftUI {
 
     // MARK: Parameters
 
-    /// Transaction row without interaction (Figma `Transaction List Read Only`).
+    /// Transaction row without interaction (Figma `Transaction List Read Only`). Honors
+    /// `captionLayout`: with `.fullWidth` the caption goes to its own selectable line below the row.
     public final class TransactionListReadOnlyParameters: TransactionListParameters {}
 
     public struct TransactionListReadOnly: View {
@@ -44,7 +45,7 @@ extension OceanSwiftUI {
         // MARK: View SwiftUI
 
         public var body: some View {
-            TransactionListRow(parameters: parameters) {
+            TransactionListRow(parameters: parameters, honorsCaptionLayout: true) {
                 TransactionListLeadingIcon(parameters: parameters)
             } trailing: {
                 EmptyView()

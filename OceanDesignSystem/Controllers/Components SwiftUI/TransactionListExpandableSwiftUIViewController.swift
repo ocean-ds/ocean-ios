@@ -75,7 +75,8 @@ class TransactionListExpandableSwiftUIViewController: UIViewController {
     }
 }
 
-/// CT-4: Figma structure (header + slot) — collapsed, expanded, disabled and loading.
+/// CT-4: Figma structure (header + slot) — collapsed, expanded, disabled, loading and
+/// `header.captionLayout: .fullWidth` (main row only; the children keep the inline caption).
 struct TransactionListExpandableFamilyDemo: View {
     var body: some View {
         TransactionListDemoSection(title: "Fechada") {
@@ -98,16 +99,31 @@ struct TransactionListExpandableFamilyDemo: View {
         TransactionListDemoSection(title: "Carregando") {
             expandable(state: .loading, status: .collapsed)
         }
+
+        TransactionListDemoSection(title: "header.captionLayout: .fullWidth · fechada") {
+            expandable(status: .collapsed, captionLayout: .fullWidth)
+        }
+
+        TransactionListDemoSection(title: "header.captionLayout: .fullWidth · aberta (filhos inline)") {
+            expandable(status: .expanded, captionLayout: .fullWidth)
+        }
     }
 
     private func expandable(state: OceanSwiftUI.TransactionListState = .default,
                             status: OceanSwiftUI.TransactionListExpandableParameters.Status,
-                            density: OceanSwiftUI.TransactionListDensity = .default) -> some View {
+                            density: OceanSwiftUI.TransactionListDensity = .default,
+                            captionLayout: OceanSwiftUI.TransactionListCaptionLayout = .inline) -> some View {
+        let isFullWidth = captionLayout == .fullWidth
         let header = OceanSwiftUI.TransactionListParameters(state: state,
                                                             icon: Ocean.icon.placeholderOutline,
-                                                            contentList: TransactionListDemo.content(),
-                                                            amountDetails: TransactionListDemo.amount(),
-                                                            density: density)
+                                                            contentList: isFullWidth
+                                                                ? TransactionListDemo.codeContent()
+                                                                : TransactionListDemo.content(),
+                                                            amountDetails: isFullWidth
+                                                                ? .init(amount: "R$ 1.314,28")
+                                                                : TransactionListDemo.amount(),
+                                                            density: density,
+                                                            captionLayout: captionLayout)
         let children = VStack(spacing: 0) {
             ForEach(0..<3, id: \.self) { index in
                 OceanSwiftUI.TransactionListChildAction(parameters: .init(state: state == .disabled ? .disabled : .default,

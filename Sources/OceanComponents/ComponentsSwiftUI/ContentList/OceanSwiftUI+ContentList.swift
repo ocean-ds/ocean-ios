@@ -94,17 +94,19 @@ extension OceanSwiftUI {
             case strikethrough
         }
 
-        /// Copy used by composed components: same content, with the state they control replaced.
+        /// Copy used by composed components: same content, with the state they control replaced
+        /// (`caption` replaces the caption, e.g. `""` when the row draws it on its own line).
         func resolved(type: ContentListItemType? = nil,
                       showSkeleton: Bool? = nil,
                       padding: EdgeInsets? = nil,
-                      renderingStyle: RenderingStyle? = nil) -> ContentListParameters {
+                      renderingStyle: RenderingStyle? = nil,
+                      caption: String? = nil) -> ContentListParameters {
             let copy = ContentListParameters(title: title,
                                              description: description,
                                              descriptionColor: descriptionColor,
                                              descriptionFont: descriptionFont,
                                              newDescription: newDescription,
-                                             caption: caption,
+                                             caption: caption ?? self.caption,
                                              captionColor: captionColor,
                                              tagTitle: tagTitle,
                                              tagStatus: tagStatus,

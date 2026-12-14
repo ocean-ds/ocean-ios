@@ -32,6 +32,20 @@ extension OceanSwiftUI {
         case compact
     }
 
+    /// Where a row draws `contentList.caption` (Figma property `Caption`). Only `TransactionListReadOnly`
+    /// and `TransactionListExpandable` (with `header`, main row only) honor it; the other rows of the
+    /// family always draw the caption `.inline`.
+    public enum TransactionListCaptionLayout {
+        /// Third line of the text column, beside the amount, up to two lines then a tail ellipsis.
+        case inline
+        /// Own line below the main row (text + amount), from the start of the text to the right margin:
+        /// whole, wrapping with no line limit, selectable (touch and hold to copy). `spacingStackXxxs`
+        /// above it; the row's bottom padding moves below it. The amount block shows only the value:
+        /// `amountDetails.tag` and `amountDetails.additionalData` are not drawn, even when set; the
+        /// amount type stays free. While loading the row is the same as `.inline` (no caption line).
+        case fullWidth
+    }
+
     /// Position of a child row in the timeline that links the children of an expandable row.
     public enum TransactionListChildPosition {
         /// Only child: no line.
@@ -92,6 +106,10 @@ extension OceanSwiftUI {
         }
         @Published public var showDivider: Bool
         @Published public var density: TransactionListDensity
+        /// Where the caption goes (Figma `Caption`). `.inline` (default) keeps the current rendering;
+        /// `.fullWidth` moves `contentList.caption` to its own full width line and shows only the value
+        /// on the right. Honored by `TransactionListReadOnly` and `TransactionListExpandable` (`header`).
+        @Published public var captionLayout: TransactionListCaptionLayout
 
         private var nestedObservation: AnyCancellable?
 
@@ -101,7 +119,8 @@ extension OceanSwiftUI {
                     contentList: ContentListParameters = ContentListParameters(),
                     amountDetails: AmountDetailsParameters = AmountDetailsParameters(),
                     showDivider: Bool = true,
-                    density: TransactionListDensity = .default) {
+                    density: TransactionListDensity = .default,
+                    captionLayout: TransactionListCaptionLayout = .inline) {
             self.state = state
             self.icon = icon
             self.iconColor = iconColor
@@ -109,6 +128,7 @@ extension OceanSwiftUI {
             self.amountDetails = amountDetails
             self.showDivider = showDivider
             self.density = density
+            self.captionLayout = captionLayout
             observeNestedParameters()
         }
 
@@ -134,18 +154,39 @@ extension OceanSwiftUI {
         var defaultIconColor: UIColor { TransactionListIconColor.default.color }
 
         /// Content block as drawn by the row: Figma metrics, no own padding/skeleton, `inactive` when disabled.
-        func resolvedContentList() -> ContentListParameters {
+        /// With `.fullWidth` the caption leaves the text column (the row draws it on its own line).
+        func resolvedContentList(captionLayout: TransactionListCaptionLayout = .inline) -> ContentListParameters {
             contentList.resolved(type: state == .disabled ? .inactive : nil,
                                  showSkeleton: false,
                                  padding: .all(0),
                                  renderingStyle: contentList.renderingStyle == .legacy
                                     ? .transactionListFamily
-                                    : nil)
+                                    : nil,
+                                 caption: captionLayout == .fullWidth ? "" : nil)
         }
 
-        /// Amount block as drawn by the row: `inactive` (Neutral tag) when disabled.
-        func resolvedAmountDetails() -> AmountDetailsParameters {
-            amountDetails.resolved(type: state == .disabled ? .inactive : nil)
+        /// Amount block as drawn by the row: `inactive` (Neutral tag) when disabled. With `.fullWidth`
+        /// only the value is drawn: the tag and the additional data are dropped, whatever was set.
+        func resolvedAmountDetails(captionLayout: TransactionListCaptionLayout = .inline) -> AmountDetailsParameters {
+            amountDetails.resolved(type: state == .disabled ? .inactive : nil,
+                                   valueOnly: captionLayout == .fullWidth)
+        }
+
+        /// Whether a row that honors `captionLayout` draws the caption on its own line: `.fullWidth`,
+        /// a caption to show and not loading (the skeleton has no caption line).
+        var showsFullWidthCaption: Bool {
+            captionLayout == .fullWidth && state != .loading && !contentList.caption.isEmpty
+        }
+
+        /// Caption color as drawn: the inactive color when disabled, like the inline caption.
+        var resolvedCaptionColor: UIColor {
+            resolvedContentList().type == .inactive ? Ocean.color.colorInterfaceDarkUp : contentList.captionColor
+        }
+
+        /// Space before the full width caption: none without icon; the icon width plus the row gap with
+        /// one, so the caption starts where the text starts.
+        func fullWidthCaptionLeadingInset(spacing: CGFloat) -> CGFloat {
+            icon == nil ? 0 : TransactionListLeadingIcon.side + spacing
         }
 
         /// Changes made through `contentList` and `amountDetails` re-render the row.
@@ -180,23 +221,34 @@ extension View {
 /// Background of the interactive rows: `Interface/Light/Up` while pressed (Figma "Hover"), otherwise
 /// transparent, so the row sits on the screen's background (white lists or colored heroes with `.onColor`).
 struct TransactionListPressableStyle: ButtonStyle {
+    /// Reports the pressed state, so content drawn outside the button (the expandable full width
+    /// caption) can share the pressed background.
+    var onPressedChange: ((Bool) -> Void)?
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(configuration.isPressed ? Color(Ocean.color.colorInterfaceLightUp) : Color.clear)
+            .background(Self.background(isPressed: configuration.isPressed))
+            .onChange(of: configuration.isPressed) { onPressedChange?($0) }
+    }
+
+    static func background(isPressed: Bool) -> Color {
+        isPressed ? Color(Ocean.color.colorInterfaceLightUp) : Color.clear
     }
 }
 
 /// Content List + Amount Details, or the skeleton while loading.
 struct TransactionListContent: View {
     @ObservedObject var parameters: OceanSwiftUI.TransactionListParameters
+    /// Layout the row applies (`.inline` for the rows that do not honor `captionLayout`).
+    var captionLayout: OceanSwiftUI.TransactionListCaptionLayout = .inline
 
     var body: some View {
         if parameters.state == .loading {
             TransactionListSkeleton()
         } else {
-            let content = OceanSwiftUI.ContentList(parameters: parameters.resolvedContentList())
+            let content = OceanSwiftUI.ContentList(parameters: parameters.resolvedContentList(captionLayout: captionLayout))
                 .layoutPriority(1)
-            let amount = OceanSwiftUI.AmountDetails(parameters: parameters.resolvedAmountDetails())
+            let amount = OceanSwiftUI.AmountDetails(parameters: parameters.resolvedAmountDetails(captionLayout: captionLayout))
 
             if #available(iOS 16.0, *) {
                 TransactionListContentLayout(spacing: Ocean.size.spacingStackXxs) {
@@ -302,18 +354,48 @@ struct TransactionListSkeletonBar: View {
 
 /// 24pt leading icon of the top level rows (skeleton while loading).
 struct TransactionListLeadingIcon: View {
+    /// Side of the icon (Figma `Leading`); the full width caption starts after it.
+    static let side: CGFloat = 24
+
     @ObservedObject var parameters: OceanSwiftUI.TransactionListParameters
 
     var body: some View {
         if parameters.state == .loading {
-            TransactionListSkeletonBar(squareSide: 24)
+            TransactionListSkeletonBar(squareSide: Self.side)
         } else if let icon = parameters.icon {
             Image(uiImage: icon)
                 .resizable()
                 .renderingMode(.template)
                 .foregroundColor(Color(parameters.resolvedIconColor))
-                .frame(width: 24, height: 24)
+                .frame(width: Self.side, height: Self.side)
         }
+    }
+}
+
+/// Caption on its own line (`captionLayout == .fullWidth`): aligned with the text (after the icon when
+/// there is one), up to the right margin, whole, wrapping with no line limit and selectable.
+/// `spacingStackXxxs` above, the row's density padding below, `spacingStackXs` on the sides.
+struct TransactionListFullWidthCaption: View {
+    @ObservedObject var parameters: OceanSwiftUI.TransactionListParameters
+    /// Gap between the icon and the text of the main row.
+    var spacing: CGFloat = Ocean.size.spacingStackXxsExtra
+
+    static let font = OceanSwiftUI.ContentList.figmaCaptionBoldFont
+
+    var body: some View {
+        OceanSwiftUI.Typography.captionBold { label in
+            label.parameters.text = parameters.contentList.caption
+            label.parameters.textColor = parameters.resolvedCaptionColor
+            label.parameters.lineSpacing = figmaLineSpacing(Self.font)
+            label.parameters.lineLimit = nil
+        }
+        .figmaLineHeight(Self.font)
+        .textSelection(.enabled)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, Ocean.size.spacingStackXs + parameters.fullWidthCaptionLeadingInset(spacing: spacing))
+        .padding(.trailing, Ocean.size.spacingStackXs)
+        .padding(.top, Ocean.size.spacingStackXxxs)
+        .padding(.bottom, parameters.rowVerticalPadding)
     }
 }
 
@@ -369,19 +451,38 @@ struct TransactionListRow<Leading: View, Trailing: View>: View {
     var showsDivider: Bool?
     /// The menu action sits in a 32pt touch area, so the row keeps `spacingStackXxs` on the right.
     var trailingPadding: CGFloat = Ocean.size.spacingStackXs
+    /// `true` for the rows that honor `parameters.captionLayout` (Read Only and the expandable header);
+    /// the other rows always draw the caption inline.
+    var honorsCaptionLayout = false
+    /// `false` when the caller draws `TransactionListFullWidthCaption` itself (outside its button).
+    var drawsFullWidthCaption = true
     @ViewBuilder var leading: () -> Leading
     @ViewBuilder var trailing: () -> Trailing
+
+    private var captionLayout: OceanSwiftUI.TransactionListCaptionLayout {
+        honorsCaptionLayout ? parameters.captionLayout : .inline
+    }
+
+    private var showsFullWidthCaption: Bool {
+        honorsCaptionLayout && parameters.showsFullWidthCaption
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .center, spacing: spacing) {
                 leading()
-                TransactionListContent(parameters: parameters)
+                TransactionListContent(parameters: parameters, captionLayout: captionLayout)
                 trailing()
             }
-            .padding(.vertical, parameters.rowVerticalPadding)
+            .padding(.top, parameters.rowVerticalPadding)
+            // With the full width caption the row's bottom padding moves below the caption.
+            .padding(.bottom, showsFullWidthCaption ? 0 : parameters.rowVerticalPadding)
             .padding(.leading, Ocean.size.spacingStackXs)
             .padding(.trailing, trailingPadding)
+
+            if showsFullWidthCaption && drawsFullWidthCaption {
+                TransactionListFullWidthCaption(parameters: parameters, spacing: spacing)
+            }
 
             if showsDivider ?? parameters.showDivider {
                 TransactionListDivider()
