@@ -49,6 +49,16 @@ enum TransactionListDemo {
                                              additionalData: "Transfer to Seashell Corporation, account 4821")
     }
 
+    /// Receivable unit id: a 36 character code without spaces that the full width caption shows whole.
+    static let receivableUnitCode = "a3f1c9e2-7b4d-4e8a-9c21-5d6f0b8e1a27"
+
+    /// Content for `captionLayout: .fullWidth`: the code is the caption.
+    static func codeContent() -> OceanSwiftUI.ContentListParameters {
+        OceanSwiftUI.ContentListParameters(title: "Installment 1 of 12",
+                                           description: "Due Oct 15",
+                                           caption: receivableUnitCode)
+    }
+
     static let states: [(String, OceanSwiftUI.TransactionListState)] = [
         ("Default", .default),
         ("Loading", .loading),

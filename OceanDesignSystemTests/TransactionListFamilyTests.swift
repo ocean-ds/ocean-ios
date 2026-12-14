@@ -794,6 +794,208 @@ final class TransactionListFamilyTests: XCTestCase {
         XCTAssertGreaterThan(expandable(.expanded), expandable(.expanded, footer: ""))
         XCTAssertGreaterThan(expandable(.expanded, footer: ""), header)
     }
+
+    // MARK: - Caption layout (Figma `Caption` = Inline · Full width, MR-1138)
+
+    private typealias CaptionLayout = OceanSwiftUI.TransactionListCaptionLayout
+
+    /// Code without spaces, like the receivable unit id the full width caption was made for.
+    private let codeCaption = "a3f1c9e2-7b4d-4e8a-9c21-5d6f0b8e1a27"
+
+    /// Height one more line adds to the 12pt caption (same measure as the inline two-line test).
+    private var captionLineStep: CGFloat { secondLineHeight(12) }
+
+    private func readOnly(caption: String = "Caption",
+                          icon: UIImage? = Ocean.icon.placeholderOutline,
+                          state: OceanSwiftUI.TransactionListState = .default,
+                          density: OceanSwiftUI.TransactionListDensity = .default,
+                          amountDetails: OceanSwiftUI.AmountDetailsParameters? = nil,
+                          captionLayout: CaptionLayout) -> CGFloat {
+        let contentList = OceanSwiftUI.ContentListParameters(title: "Title", description: "Description", caption: caption)
+        return measuredHeight(OceanSwiftUI.TransactionListReadOnly(parameters: .init(state: state,
+                                                                                     icon: icon,
+                                                                                     contentList: contentList,
+                                                                                     amountDetails: amountDetails ?? amount(),
+                                                                                     showDivider: false,
+                                                                                     density: density,
+                                                                                     captionLayout: captionLayout)))
+    }
+
+    func testCaptionLayoutDefaultsToInlineAndKeepsTheRow() {
+        XCTAssertEqual(OceanSwiftUI.TransactionListParameters().captionLayout, .inline)
+        XCTAssertEqual(OceanSwiftUI.TransactionListReadOnlyParameters().captionLayout, .inline)
+
+        let byDefault = measuredHeight(OceanSwiftUI.TransactionListReadOnly(parameters: .init(icon: Ocean.icon.placeholderOutline,
+                                                                                              contentList: content(),
+                                                                                              amountDetails: amount())))
+        let explicitInline = measuredHeight(OceanSwiftUI.TransactionListReadOnly(parameters: .init(icon: Ocean.icon.placeholderOutline,
+                                                                                                   contentList: content(),
+                                                                                                   amountDetails: amount(),
+                                                                                                   captionLayout: .inline)))
+        XCTAssertEqual(explicitInline, byDefault, accuracy: 0.5)
+
+        let parameters = OceanSwiftUI.TransactionListReadOnlyParameters(contentList: content(), amountDetails: amount())
+        XCTAssertEqual(parameters.resolvedContentList().caption, "Caption", "inline keeps the caption in the text column")
+        XCTAssertNotNil(parameters.resolvedAmountDetails().resolvedTag)
+        XCTAssertEqual(parameters.resolvedAmountDetails().additionalData, "Additional data")
+        XCTAssertFalse(parameters.showsFullWidthCaption)
+    }
+
+    func testFullWidthCaptionGoesBelowTheMainRow() {
+        // 16 + (21 title + 24 description) + 4 + 18 caption + 16: the caption is not beside the value.
+        let fullWidth = readOnly(amountDetails: .init(amount: "R$ 0,00"), captionLayout: .fullWidth)
+        XCTAssertEqual(fullWidth,
+                       Ocean.size.spacingStackXs + 21 + 24 + Ocean.size.spacingStackXxxs + 18 + Ocean.size.spacingStackXs,
+                       accuracy: 0.5)
+
+        // Compact: 8 on top and below the caption.
+        XCTAssertEqual(readOnly(density: .compact, amountDetails: .init(amount: "R$ 0,00"), captionLayout: .fullWidth),
+                       Ocean.size.spacingStackXxs + 21 + 24 + Ocean.size.spacingStackXxxs + 18 + Ocean.size.spacingStackXxs,
+                       accuracy: 0.5)
+
+        let parameters = OceanSwiftUI.TransactionListReadOnlyParameters(contentList: content(), captionLayout: .fullWidth)
+        XCTAssertEqual(parameters.resolvedContentList(captionLayout: .fullWidth).caption, "",
+                       "the caption leaves the text column")
+        XCTAssertTrue(parameters.showsFullWidthCaption)
+    }
+
+    func testFullWidthCaptionWrapsWithNoLineLimit() {
+        let longCode = String(repeating: codeCaption.replacingOccurrences(of: "-", with: ""), count: 4)
+        let oneLine = readOnly(caption: codeCaption, captionLayout: .fullWidth)
+        let long = readOnly(caption: longCode, captionLayout: .fullWidth)
+
+        // 128 characters without spaces nor hyphens in 292pt: at least 3 lines, never cut at 2.
+        XCTAssertGreaterThanOrEqual(long - oneLine, captionLineStep * 2 - 1)
+
+        let row = OceanSwiftUI.TransactionListReadOnly(parameters: .init(icon: Ocean.icon.placeholderOutline,
+                                                                       contentList: .init(title: "Title", caption: longCode),
+                                                                       amountDetails: .init(amount: "R$ 1.314,28"),
+                                                                       captionLayout: .fullWidth))
+        let size = UIHostingController(rootView: row.frame(width: width))
+            .sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
+        XCTAssertEqual(size.width, width, accuracy: 0.5, "a long code wraps instead of widening the row")
+
+        // The inline caption keeps its two lines.
+        XCTAssertEqual(transactionListTextLineLimit, 2)
+    }
+
+    func testFullWidthCaptionStartsAtTheMarginOrAtTheText() {
+        let withIcon = OceanSwiftUI.TransactionListReadOnlyParameters(icon: Ocean.icon.placeholderOutline, captionLayout: .fullWidth)
+        let withoutIcon = OceanSwiftUI.TransactionListReadOnlyParameters(captionLayout: .fullWidth)
+
+        XCTAssertEqual(withoutIcon.fullWidthCaptionLeadingInset(spacing: Ocean.size.spacingStackXxsExtra), 0)
+        XCTAssertEqual(withIcon.fullWidthCaptionLeadingInset(spacing: Ocean.size.spacingStackXxsExtra),
+                       TransactionListLeadingIcon.side + Ocean.size.spacingStackXxsExtra)
+
+        // A caption a bit wider than the text column (360 - 16 - 36 - 16) but narrower than the row
+        // (360 - 32): one line without icon, two with the icon.
+        let font = TransactionListFullWidthCaption.font
+        var caption = ""
+        while (caption as NSString).size(withAttributes: [.font: font as Any]).width < 310 { caption += "0" }
+
+        let lineHeightOnly = readOnly(caption: "0", icon: nil, captionLayout: .fullWidth)
+        XCTAssertEqual(readOnly(caption: caption, icon: nil, captionLayout: .fullWidth), lineHeightOnly, accuracy: 0.5,
+                       "without icon the caption uses the whole width from the 16 margin")
+        XCTAssertEqual(readOnly(caption: caption, captionLayout: .fullWidth)
+                        - readOnly(caption: "0", captionLayout: .fullWidth),
+                       captionLineStep, accuracy: 1, "with icon the caption starts at the text, after icon + 12")
+    }
+
+    func testFullWidthShowsOnlyTheValue() {
+        let parameters = OceanSwiftUI.TransactionListReadOnlyParameters(contentList: content(),
+                                                                        amountDetails: amount(type: .strikethrough),
+                                                                        captionLayout: .fullWidth)
+        let resolved = parameters.resolvedAmountDetails(captionLayout: .fullWidth)
+
+        XCTAssertNil(resolved.tag)
+        XCTAssertNil(resolved.resolvedTag)
+        XCTAssertEqual(resolved.additionalData, "")
+        XCTAssertEqual(resolved.type, .strikethrough, "the amount type stays free")
+        XCTAssertEqual(resolved.amount, "R$ 10,00")
+        XCTAssertEqual(resolved.strikethroughAmount, "R$ 12,00")
+        XCTAssertNotNil(parameters.amountDetails.tag, "the parameters keep what was set")
+
+        XCTAssertEqual(readOnly(amountDetails: amount(), captionLayout: .fullWidth),
+                       readOnly(amountDetails: .init(amount: "R$ 10,00"), captionLayout: .fullWidth),
+                       accuracy: 0.5, "tag and additional data are not drawn")
+        XCTAssertEqual(readOnly(amountDetails: amount(type: .strikethrough), captionLayout: .fullWidth),
+                       readOnly(amountDetails: .init(amount: "R$ 10,00"), captionLayout: .fullWidth),
+                       accuracy: 0.5, "the struck value stays on the same line")
+    }
+
+    func testFullWidthCaptionColors() {
+        XCTAssertEqual(OceanSwiftUI.TransactionListReadOnlyParameters(contentList: content(),
+                                                                      captionLayout: .fullWidth).resolvedCaptionColor,
+                       Ocean.color.colorInterfaceDarkDown)
+        XCTAssertEqual(OceanSwiftUI.TransactionListReadOnlyParameters(state: .disabled,
+                                                                      contentList: content(),
+                                                                      captionLayout: .fullWidth).resolvedCaptionColor,
+                       Ocean.color.colorInterfaceDarkUp)
+        XCTAssertEqual(TransactionListFullWidthCaption.font?.pointSize, Ocean.font.fontSizeXxxs)
+        XCTAssertEqual(TransactionListFullWidthCaption.font?.fontName, UIFont.baseSemiBold(size: 12)?.fontName)
+    }
+
+    func testFullWidthLoadingIsTheInlineSkeleton() {
+        let loading = OceanSwiftUI.TransactionListReadOnlyParameters(state: .loading, contentList: content(),
+                                                                     captionLayout: .fullWidth)
+        XCTAssertFalse(loading.showsFullWidthCaption)
+        XCTAssertEqual(readOnly(state: .loading, captionLayout: .fullWidth),
+                       readOnly(state: .loading, captionLayout: .inline), accuracy: 0.5)
+        XCTAssertEqual(readOnly(state: .loading, density: .compact, captionLayout: .fullWidth),
+                       readOnly(state: .loading, density: .compact, captionLayout: .inline), accuracy: 0.5)
+    }
+
+    func testFullWidthWithoutCaptionKeepsTheRowPadding() {
+        XCTAssertEqual(readOnly(caption: "", amountDetails: .init(amount: "R$ 0,00"), captionLayout: .fullWidth),
+                       readOnly(caption: "", amountDetails: .init(amount: "R$ 0,00"), captionLayout: .inline),
+                       accuracy: 0.5)
+    }
+
+    func testOnlyReadOnlyAndExpandableHonorTheCaptionLayout() {
+        func action(_ layout: CaptionLayout) -> CGFloat {
+            measuredHeight(OceanSwiftUI.TransactionListAction(parameters: {
+                let parameters = OceanSwiftUI.TransactionListActionParameters(contentList: content(), amountDetails: amount(),
+                                                                              showDivider: false)
+                parameters.captionLayout = layout
+                return parameters
+            }()))
+        }
+        func child(_ layout: CaptionLayout) -> CGFloat {
+            measuredHeight(OceanSwiftUI.TransactionListChildReadOnly(parameters: {
+                let parameters = OceanSwiftUI.TransactionListChildReadOnlyParameters(contentList: content(.sm),
+                                                                                     amountDetails: amount(.sm))
+                parameters.captionLayout = layout
+                return parameters
+            }()))
+        }
+
+        XCTAssertEqual(action(.fullWidth), action(.inline), accuracy: 0.5)
+        XCTAssertEqual(child(.fullWidth), child(.inline), accuracy: 0.5, "expandable children keep the inline caption")
+    }
+
+    func testExpandableHeaderHonorsTheCaptionLayout() {
+        func expandable(_ layout: CaptionLayout,
+                        status: OceanSwiftUI.TransactionListExpandableParameters.Status = .collapsed,
+                        withSlot: Bool = false) -> CGFloat {
+            let slot = OceanSwiftUI.TransactionListChildReadOnly(parameters: .init(contentList: content(.sm),
+                                                                                   amountDetails: amount(.sm)))
+            return measuredHeight(OceanSwiftUI.TransactionListExpandable(parameters: .init(status: status,
+                                                                                           hasDivider: false,
+                                                                                           header: .init(icon: Ocean.icon.placeholderOutline,
+                                                                                                         contentList: .init(title: "Title",
+                                                                                                                            description: "Description",
+                                                                                                                            caption: codeCaption),
+                                                                                                         amountDetails: amount(),
+                                                                                                         captionLayout: layout),
+                                                                                           slot: withSlot ? AnyView(slot) : nil)))
+        }
+
+        XCTAssertEqual(expandable(.fullWidth), readOnly(caption: codeCaption, captionLayout: .fullWidth), accuracy: 0.5,
+                       "collapsed header = the Read Only row with the full width caption")
+        XCTAssertEqual(expandable(.fullWidth, status: .expanded, withSlot: true) - expandable(.fullWidth),
+                       expandable(.inline, status: .expanded, withSlot: true) - expandable(.inline),
+                       accuracy: 0.5, "the slot rows do not change")
+    }
 }
 
 private extension UIImage {

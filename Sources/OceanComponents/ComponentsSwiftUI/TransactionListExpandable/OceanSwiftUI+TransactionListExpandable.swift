@@ -22,7 +22,8 @@ extension OceanSwiftUI {
         @Published public var hasDivider: Bool
         /// Figma structure (MR-615): when set, the row is drawn by the Transaction List family —
         /// icon, Content List, Amount Details and the chevron — and `parent`/`children` are ignored.
-        /// `nil` keeps the legacy rendering from `parent`/`children`.
+        /// `nil` keeps the legacy rendering from `parent`/`children`. `header.captionLayout` applies to
+        /// this main row only (`.fullWidth`: caption on its own selectable line; the slot rows keep theirs).
         @Published public var header: TransactionListParameters? {
             didSet { observeHeader() }
         }
@@ -82,6 +83,8 @@ extension OceanSwiftUI {
         // MARK: Private properties
         
         @State private var rotation: Double = 0.0
+        /// Pressed state of the header button, shared with the full width caption drawn below it.
+        @State private var isHeaderPressed = false
         
         private let animationDuration: Double = 0.3
         
@@ -114,7 +117,10 @@ extension OceanSwiftUI {
                 SwiftUI.Button {
                     toggleStatus()
                 } label: {
-                    TransactionListRow(parameters: header, showsDivider: false) {
+                    TransactionListRow(parameters: header,
+                                       showsDivider: false,
+                                       honorsCaptionLayout: true,
+                                       drawsFullWidthCaption: false) {
                         TransactionListLeadingIcon(parameters: header)
                     } trailing: {
                         if header.state != .loading {
@@ -126,8 +132,19 @@ extension OceanSwiftUI {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(TransactionListPressableStyle())
+                .buttonStyle(TransactionListPressableStyle { isHeaderPressed = $0 })
                 .disabled(!isEnabled)
+
+                if header.showsFullWidthCaption {
+                    // Outside the button, so touch and hold selects the text; a tap still toggles.
+                    TransactionListFullWidthCaption(parameters: header)
+                        .background(TransactionListPressableStyle.background(isPressed: isHeaderPressed && isEnabled))
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            guard isEnabled else { return }
+                            toggleStatus()
+                        }
+                }
 
                 if parameters.status == .expanded && header.state != .loading {
                     VStack(alignment: .leading, spacing: 0) {
