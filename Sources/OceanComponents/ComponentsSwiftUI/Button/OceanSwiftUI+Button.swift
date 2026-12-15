@@ -266,7 +266,7 @@ extension OceanSwiftUI {
                 case .tertiaryCritical:
                     return Color(Ocean.color.colorStatusNegativeDeep)
                 case .tertiaryWarning:
-                    return Color(Ocean.color.colorStatusWarningDeep).mix(with: Color(Ocean.color.colorInterfaceDarkPure), by: 0.16)
+                    return Color(Ocean.color.colorStatusWarningDeep).mix(with: Color(Ocean.color.colorInterfaceDarkPure), by: Ocean.size.opacityLevelLight)
                 default:
                     break
                 }
@@ -310,9 +310,9 @@ extension OceanSwiftUI {
             case .primaryWarning:
                 return configuration.isPressed ? Color(Ocean.color.colorStatusWarningDeep).mix(with: Color(Ocean.color.colorInterfaceDarkPure), by: 0.12) : Color(Ocean.color.colorStatusWarningDeep)
             case .secondaryWarning:
-                return configuration.isPressed ? Color(Ocean.color.colorStatusWarningUp).mix(with: Color(Ocean.color.colorStatusWarningDeep), by: 0.16) : Color(Ocean.color.colorStatusWarningUp)
+                return configuration.isPressed ? Color(Ocean.color.colorStatusWarningUp).mix(with: Color(Ocean.color.colorStatusWarningDeep), by: Ocean.size.opacityLevelLight) : Color(Ocean.color.colorStatusWarningUp)
             case .tertiaryWarning:
-                return configuration.isPressed ? Color(Ocean.color.colorStatusWarningUp).mix(with: Color(Ocean.color.colorStatusWarningDeep), by: 0.16) : Color(UIColor.clear)
+                return configuration.isPressed ? Color(Ocean.color.colorStatusWarningUp).mix(with: Color(Ocean.color.colorStatusWarningDeep), by: Ocean.size.opacityLevelLight) : Color(UIColor.clear)
             }
         }
 
@@ -354,7 +354,7 @@ extension OceanSwiftUI {
             case .primaryWarning:
                 return Color(Ocean.color.colorStatusWarningDeep).mix(with: Color(Ocean.color.colorInterfaceDarkPure), by: 0.12)
             case .secondaryWarning:
-                return Color(Ocean.color.colorStatusWarningUp).mix(with: Color(Ocean.color.colorStatusWarningDeep), by: 0.16)
+                return Color(Ocean.color.colorStatusWarningUp).mix(with: Color(Ocean.color.colorStatusWarningDeep), by: Ocean.size.opacityLevelLight)
             }
         }
     }

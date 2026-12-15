@@ -52,7 +52,7 @@ extension Ocean {
             }
         }
         
-        public var color: UIColor = .white {
+        public var color: UIColor = Ocean.color.colorInterfaceLightPure {
             didSet {
                 updateUI()
             }

@@ -105,7 +105,7 @@ extension OceanSwiftUI {
             .frame(maxWidth: .infinity)
             .background(Color(Ocean.color.colorInterfaceLightPure))
             .border(cornerRadius: Ocean.size.borderRadiusMd,
-                    width: 1,
+                    width: Ocean.size.borderWidthHairline,
                     color: Ocean.color.colorInterfaceLightDown)
             .padding(parameters.padding)
             .animation(.smooth)

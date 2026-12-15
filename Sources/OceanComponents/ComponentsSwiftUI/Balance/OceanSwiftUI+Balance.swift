@@ -256,7 +256,7 @@ extension OceanSwiftUI {
                 ForEach(0..<acquiresToShow) { index in
                     ZStack {
                         Circle()
-                            .fill(Color.white)
+                            .fill(Color(Ocean.color.colorInterfaceLightPure))
                             .frame(width: 24, height: 24)
 
                         let acquirer = acquirers[index]
