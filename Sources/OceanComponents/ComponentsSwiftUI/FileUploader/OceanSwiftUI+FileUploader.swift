@@ -106,7 +106,7 @@ extension OceanSwiftUI {
             .overlay(
                 RoundedRectangle(cornerRadius: Ocean.size.borderRadiusMd)
                     .inset(by: 0.5)
-                    .stroke(Color(Ocean.color.colorInterfaceLightDeep), style: StrokeStyle(lineWidth: Ocean.size.borderWidthHairline, dash: [Ocean.size.borderWidthThick, Ocean.size.borderWidthThin]))
+                    .stroke(Color(Ocean.color.colorInterfaceLightDeep), style: StrokeStyle(lineWidth: Ocean.size.borderWidthHairline, dash: [4, 2]))
 
             )
             .onTapGesture {
