@@ -136,7 +136,7 @@ extension Ocean {
         
         private lazy var titleLabel: UILabel = {
             UILabel { label in
-                label.font = .baseBold(size: 14)
+                label.font = .baseBold(size: Ocean.font.fontSizeXxs)
                 label.numberOfLines = 1
                 label.translatesAutoresizingMaskIntoConstraints = false
             }

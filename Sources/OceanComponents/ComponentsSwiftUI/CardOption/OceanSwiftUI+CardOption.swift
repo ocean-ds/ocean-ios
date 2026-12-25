@@ -174,7 +174,7 @@ extension OceanSwiftUI {
         private func getRecommend() -> some View {
             HStack(alignment: .center, spacing: 0) {
                 OceanSwiftUI.Typography.caption { label in
-                    label.parameters.font = .baseBold(size: 10)
+                    label.parameters.font = .baseBold(size: Ocean.font.fontSizeXxxxs)
                     label.parameters.text = "Recomendado"
                     label.parameters.textColor = Ocean.color.colorInterfaceLightPure
                 }
