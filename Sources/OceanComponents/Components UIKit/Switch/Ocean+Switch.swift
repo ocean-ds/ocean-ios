@@ -37,7 +37,7 @@ extension Ocean {
         private let height: CGFloat = 20
         private var onTintColor: UIColor = Ocean.color.colorComplementaryPure
         private var offTintColor: UIColor = Ocean.color.colorInterfaceLightPure
-        private var onThumbTintColor: UIColor = .white
+        private var onThumbTintColor: UIColor = Ocean.color.colorInterfaceLightPure
         private var offThumbTintColor: UIColor = Ocean.color.colorInterfaceDarkUp
         private var onBorderTintColor: UIColor = Ocean.color.colorComplementaryPure
         private var offBorderTintColor: UIColor = Ocean.color.colorInterfaceDarkUp

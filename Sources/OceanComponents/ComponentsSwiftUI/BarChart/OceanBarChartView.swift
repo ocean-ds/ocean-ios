@@ -79,7 +79,7 @@ struct OceanBarChartView: UIViewRepresentable {
         chart.leftAxis.enabled = false
         chart.xAxis.drawGridLinesEnabled = false
         chart.xAxis.axisLineColor = Ocean.color.colorInterfaceLightDown
-        chart.xAxis.axisLineWidth = CGFloat(1)
+        chart.xAxis.axisLineWidth = CGFloat(Ocean.size.borderWidthHairline)
     }
 
     private func configureLabelFormatter(chart: BarChartView, labels: [String]) {

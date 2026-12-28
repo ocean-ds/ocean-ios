@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import OceanTokens
 
 extension UITextField {
 
@@ -64,7 +65,7 @@ extension UITextField {
         bar.barTintColor = #colorLiteral(red: 0.1211657003, green: 0.1330806613, blue: 0.1497248709, alpha: 1)
         bar.backgroundColor = #colorLiteral(red: 0.1211657003, green: 0.1330806613, blue: 0.1497248709, alpha: 1)
 
-        button.tintColor = .white
+        button.tintColor = Ocean.color.colorInterfaceLightPure
         button.isEnabled = false
         let flexibleSpace = UIBarButtonItem(
             barButtonSystemItem: UIBarButtonItem.SystemItem.flexibleSpace,

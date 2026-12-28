@@ -115,7 +115,7 @@ extension OceanSwiftUI {
             if shouldShow {
                 ZStack {
                     Circle()
-                        .fill(Color.white)
+                        .fill(Color(Ocean.color.colorInterfaceLightPure))
                         .frame(width: parameters.itemSize, height: parameters.itemSize)
                         .overlay(
                             Group {

@@ -79,7 +79,7 @@ extension Ocean {
         
         private lazy var label: UILabel = {
             UILabel { label in
-                label.font = .baseExtraBold(size: self.size == .medium ? 12 : 10)
+                label.font = .baseExtraBold(size: self.size == .medium ? Ocean.font.fontSizeXxxs : Ocean.font.fontSizeXxxxs)
                 label.text = self.number.description
                 label.textColor = Ocean.color.colorInterfaceLightPure
                 label.textAlignment = .center
@@ -116,7 +116,7 @@ extension Ocean {
         }
         
         private func updateSize() {
-            label.font = .baseExtraBold(size: self.size == .medium ? Ocean.font.fontSizeXxxs : 10)
+            label.font = .baseExtraBold(size: self.size == .medium ? Ocean.font.fontSizeXxxs : Ocean.font.fontSizeXxxxs)
             let height = self.size == .medium ? Constants.height : Constants.heightSmall
             self.layer.cornerRadius = height * Ocean.size.borderRadiusCircular
             widthConstraint.constant = height

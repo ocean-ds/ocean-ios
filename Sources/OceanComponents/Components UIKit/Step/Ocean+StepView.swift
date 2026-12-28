@@ -24,17 +24,17 @@ extension Ocean {
         public var circleBorderColor: UIColor = Ocean.color.colorInterfaceLightDown
         public var circleFilledColor: UIColor = .clear
         public var circleRadius: CGFloat = 10
-        public var circleBorderWidth: CGFloat = 2
+        public var circleBorderWidth: CGFloat = Ocean.size.borderWidthThin
         
         public var selectedCircleBorderColor: UIColor = Ocean.color.colorComplementaryPure
         public var selectedCircleFilledColor: UIColor = Ocean.color.colorComplementaryPure
         public var selectedCircleRadius: CGFloat = 18
         
         public var lineBorderColor: UIColor = Ocean.color.colorInterfaceLightDown
-        public var lineBorderHeight: CGFloat = 2
+        public var lineBorderHeight: CGFloat = Ocean.size.borderWidthThin
         
         public var selectedLineBorderColor: UIColor = Ocean.color.colorComplementaryPure
-        public var selectedLineBorderHeight: CGFloat = 2
+        public var selectedLineBorderHeight: CGFloat = Ocean.size.borderWidthThin
         
         convenience public init(numberOfSteps: Int) {
             self.init(frame: .zero)

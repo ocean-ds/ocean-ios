@@ -120,7 +120,7 @@ extension Ocean {
         private lazy var recommendLabel: UILabel = {
             UILabel { label in
                 label.clipsToBounds = true
-                label.font = .baseExtraBold(size: 10)
+                label.font = .baseExtraBold(size: Ocean.font.fontSizeXxxxs)
                 label.textAlignment = .center
             }
         }()
@@ -310,7 +310,7 @@ extension Ocean {
             self.backgroundColor = isSelected ? Ocean.color.colorInterfaceLightUp : Ocean.color.colorInterfaceLightPure
             self.layer.borderColor = isSelected ? Ocean.color.colorBrandPrimaryUp.cgColor : isError ? Ocean.color.colorStatusNegativePure.cgColor : Ocean.color.colorInterfaceLightDown.cgColor
             roundedIconView.backgroundColor = isSelected ? Ocean.color.colorBrandPrimaryDown : Ocean.color.colorInterfaceLightUp
-            iconView.tintColor = isSelected ? .white : isDisabled ? Ocean.color.colorInterfaceDarkDown : Ocean.color.colorBrandPrimaryDown
+            iconView.tintColor = isSelected ? Ocean.color.colorInterfaceLightPure : isDisabled ? Ocean.color.colorInterfaceDarkDown : Ocean.color.colorBrandPrimaryDown
             titleLabel.textColor = isDisabled ? Ocean.color.colorInterfaceDarkDown : Ocean.color.colorBrandPrimaryDown
 
             lockView.isHidden = !isDisabled
@@ -320,7 +320,7 @@ extension Ocean {
             self.backgroundColor = Ocean.color.colorInterfaceLightDown
             self.layer.borderColor = Ocean.color.colorBrandPrimaryUp.cgColor
             roundedIconView.backgroundColor = Ocean.color.colorBrandPrimaryDown
-            iconView.tintColor = .white
+            iconView.tintColor = Ocean.color.colorInterfaceLightPure
             titleLabel.textColor = Ocean.color.colorBrandPrimaryDown
         }
 
