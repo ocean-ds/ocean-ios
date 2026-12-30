@@ -62,6 +62,7 @@
 				TabTests.swift,
 				SegmentedControlTests.swift,
 				FilterBarTests.swift,
+				AlertSpacingTests.swift,
 			);
 			target = 24C8014E2682585600744F30 /* OceanDesignSystemTests */;
 		};

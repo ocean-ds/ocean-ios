@@ -447,6 +447,22 @@ final class TransactionListFamilyTests: XCTestCase {
         XCTAssertEqual(readOnlyHeight(.md, .md, state: .loading), 73, accuracy: 0.5, "Figma State=Loading")
     }
 
+    func testLoadingReservesTheIconOnlyWhenTheRowHasOne() {
+        func leadingWidth(_ icon: UIImage?, _ state: OceanSwiftUI.TransactionListState) -> CGFloat {
+            let leading = TransactionListLeadingIcon(parameters: .init(state: state, icon: icon))
+            let row = HStack(spacing: 0) {
+                leading
+                Color.clear.frame(width: 1, height: 1)
+            }
+            return UIHostingController(rootView: row.fixedSize()).sizeThatFits(in: CGSize(width: width, height: 100)).width - 1
+        }
+
+        XCTAssertEqual(leadingWidth(nil, .loading), 0, accuracy: 0.5, "no icon, no square in the skeleton")
+        XCTAssertEqual(leadingWidth(nil, .default), 0, accuracy: 0.5)
+        XCTAssertEqual(leadingWidth(Ocean.icon.placeholderOutline, .loading), TransactionListLeadingIcon.side, accuracy: 0.5)
+        XCTAssertEqual(leadingWidth(Ocean.icon.placeholderOutline, .default), TransactionListLeadingIcon.side, accuracy: 0.5)
+    }
+
     func testBlocksUseTheFigmaLineHeight() {
         let amountMd = OceanSwiftUI.AmountDetailsParameters(amount: "R$ 0,00", size: .md,
                                                             tag: .init(label: "Label"), additionalData: "Additional data")

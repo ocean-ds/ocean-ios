@@ -236,14 +236,19 @@ extension OceanSwiftUI {
         @ViewBuilder
         private var shortDescriptionView: some View {
             HStack(alignment: .center, spacing: Ocean.size.spacingStackXxs) {
-                iconImage
+                // `iconImage` already brings the 8pt gap to the text (Figma 3505:54260).
+                HStack(alignment: .center, spacing: 0) {
+                    iconImage
 
-                VStack(alignment: .leading, spacing: 0) {
-                    titleView
+                    VStack(alignment: .leading, spacing: 0) {
+                        titleView
 
-                    textView
+                        textView
 
-                    withActionLink
+                        // 12pt between the text and the link (Figma 12890:75305).
+                        withActionLink
+                            .padding(.top, Ocean.size.spacingStackXxsExtra)
+                    }
                 }
 
                 Spacer()

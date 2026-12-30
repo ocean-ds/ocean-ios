@@ -352,7 +352,8 @@ struct TransactionListSkeletonBar: View {
     }
 }
 
-/// 24pt leading icon of the top level rows (skeleton while loading).
+/// 24pt leading icon of the top level rows (skeleton while loading). A row without `icon` draws nothing,
+/// loading or not, so the skeleton has the shape of the loaded row (same as ocean-web and ocean-android).
 struct TransactionListLeadingIcon: View {
     /// Side of the icon (Figma `Leading`); the full width caption starts after it.
     static let side: CGFloat = 24
@@ -360,14 +361,16 @@ struct TransactionListLeadingIcon: View {
     @ObservedObject var parameters: OceanSwiftUI.TransactionListParameters
 
     var body: some View {
-        if parameters.state == .loading {
-            TransactionListSkeletonBar(squareSide: Self.side)
-        } else if let icon = parameters.icon {
-            Image(uiImage: icon)
-                .resizable()
-                .renderingMode(.template)
-                .foregroundColor(Color(parameters.resolvedIconColor))
-                .frame(width: Self.side, height: Self.side)
+        if let icon = parameters.icon {
+            if parameters.state == .loading {
+                TransactionListSkeletonBar(squareSide: Self.side)
+            } else {
+                Image(uiImage: icon)
+                    .resizable()
+                    .renderingMode(.template)
+                    .foregroundColor(Color(parameters.resolvedIconColor))
+                    .frame(width: Self.side, height: Self.side)
+            }
         }
     }
 }
